@@ -50,6 +50,7 @@
     storageError('Не удалось прочитать сохранённые данные. Записи не будут перезаписаны. Проверьте доступ к хранилищу браузера.');
     $('expense-form').querySelector('button[type="submit"]').disabled = true;
     $('category-toggle').disabled = true;
+    $('reset-expenses').disabled = true;
   }
 
   function save(next) {
@@ -249,6 +250,18 @@
     $('category-toggle').setAttribute('aria-expanded', 'false');
     $('status').textContent = 'Категория добавлена и выбрана.';
     $('category').focus();
+  });
+
+  $('reset-expenses').addEventListener('click', () => {
+    $('reset-status').textContent = '';
+    if (!storageReadable || !window.confirm('Удалить все траты? Это действие нельзя отменить')) return;
+    if (!save({ ...state, expenses: [] })) {
+      storageError('Не удалось сохранить сброс. Траты не удалены. Проверьте свободное место и доступ к хранилищу браузера.');
+      return;
+    }
+    render();
+    $('status').textContent = '';
+    $('reset-status').textContent = 'Все траты удалены. Суммы расходов обнулены.';
   });
 
   const presetButtons = [...document.querySelectorAll('[data-period]')];

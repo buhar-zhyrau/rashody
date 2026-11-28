@@ -21,6 +21,10 @@ input, select { width: 100%; min-width: 0; border: 1px solid #bac8bf; background
 button { cursor: pointer; border: 1px solid #bac8bf; padding: 10px 15px; background: #fff; color: #284b3c; font-weight: 600; }
 button:hover { background: #edf3ed; }
 button:active { transform: translateY(1px); }
+.danger { color: #a32e24; border-color: #a32e24; }
+.danger:hover { background: #fff0ee; }
+button:disabled { cursor: default; opacity: .6; }
+#reset-status:empty { display: none; }
 :focus-visible { outline: 3px solid #9b760b; outline-offset: 3px; }
 .primary { background: #285c46; color: white; border-color: #285c46; width: 100%; }
 .primary:hover { background: #204c39; }
