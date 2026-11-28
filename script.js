@@ -4,7 +4,7 @@
   const storageKey = 'rashody.v1';
   const defaults = ['Еда', 'Транспорт', 'Дом'];
   const $ = (id) => document.getElementById(id);
-  let state = { categories: [...defaults], expenses: [], budgets: [] };
+  let state = { categories: [...defaults], expenses: [], budgets: [], hiddenCategories: [] };
   let storageReadable = true;
   let budgetView = '';
   let activeMonth = '';
@@ -17,6 +17,7 @@
     return !Number.isNaN(parsed.getTime()) && dateKey(parsed) === value;
   };
   const categoryKey = (name) => name.trim().toLocaleLowerCase('ru-RU');
+  const activeCategories = () => state.categories.filter((name) => !state.hiddenCategories.includes(categoryKey(name)));
   const sum = (items) => items.reduce((total, item) => total + item.cents, 0);
   const storageError = (message) => { $('storage-message').textContent = message; $('storage-message').hidden = false; };
 
@@ -30,6 +31,9 @@
             typeof item.category === 'string' && item.category.trim() && validDate(item.date) && typeof item.comment === 'string') ||
           !Number.isSafeInteger(sum(data.expenses))) throw new Error('Invalid data');
       const budgets = data.budgets === undefined ? [] : data.budgets;
+      const hiddenCategories = data.hiddenCategories === undefined ? [] : data.hiddenCategories;
+      if (!Array.isArray(hiddenCategories) || !hiddenCategories.every((key) =>
+        typeof key === 'string' && key && key === categoryKey(key) && !defaults.some((name) => categoryKey(name) === key))) throw new Error('Invalid hidden categories');
       if (!Array.isArray(budgets)) throw new Error('Invalid budgets');
       const budgetPairs = new Set();
       const monthTotals = new Map();
@@ -43,7 +47,7 @@
         budgetPairs.add(pair);
         monthTotals.set(item.month, total);
       }
-      state = { categories: [...new Map([...defaults, ...data.categories, ...data.expenses.map((item) => item.category), ...budgets.map((item) => item.category)].map((name) => [categoryKey(name), name.trim()])).values()], expenses: data.expenses, budgets };
+      state = { categories: [...new Map([...defaults, ...data.categories, ...data.expenses.map((item) => item.category), ...budgets.map((item) => item.category)].map((name) => [categoryKey(name), name.trim()])).values()], expenses: data.expenses, budgets, hiddenCategories };
     }
   } catch {
     storageReadable = false;
@@ -67,15 +71,16 @@
   }
 
   function renderCategories(selected = $('category').value) {
-    $('category').replaceChildren(...state.categories.map((name) => new Option(name, name)));
-    if (state.categories.includes(selected)) $('category').value = selected;
+    const categories = activeCategories();
+    $('category').replaceChildren(...categories.map((name) => new Option(name, name)));
+    $('category').value = categories.includes(selected) ? selected : categories.find((name) => categoryKey(name) === categoryKey('Еда'));
     renderBudgets();
   }
 
   function renderBudgets() {
     const now = new Date();
     const month = dateKey(now).slice(0, 7);
-    const view = JSON.stringify([month, state.categories]);
+    const view = JSON.stringify([month, activeCategories()]);
     if (view === budgetView) return;
     // Keep unfinished input when a new category is added in the same month.
     const drafts = new Map();
@@ -86,7 +91,7 @@
     $('budget-categories').dataset.month = month;
     $('budget-month').textContent = now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
     $('budget-status').textContent = '';
-    $('budget-categories').replaceChildren(...state.categories.map((name, index) => {
+    $('budget-categories').replaceChildren(...activeCategories().map((name, index) => {
       const key = categoryKey(name);
       const saved = state.budgets.find((item) => item.month === month && categoryKey(item.category) === key);
       const form = document.createElement('form');
@@ -94,6 +99,33 @@
       form.noValidate = true;
       const title = document.createElement('h3');
       title.textContent = name;
+      const heading = document.createElement('div');
+      heading.className = 'budget-heading';
+      heading.append(title);
+      if (!defaults.some((item) => categoryKey(item) === key)) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'budget-delete danger';
+        remove.title = `Удалить категорию ${name}`;
+        remove.setAttribute('aria-label', remove.title);
+        remove.disabled = !storageReadable;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7');
+        svg.append(path);
+        remove.append(svg);
+        remove.addEventListener('click', () => {
+          if (!storageReadable || !window.confirm(`Убрать категорию «${name}»? Старые траты и лимиты сохранятся`)) return;
+          if (!save({ ...state, hiddenCategories: [...state.hiddenCategories, key] })) return;
+          renderCategories();
+          $('budget-status').textContent = `Категория «${name}» удалена из выбора. Старые траты и лимиты сохранены.`;
+          $('budget-categories').querySelector('input').focus();
+        });
+        heading.append(remove);
+      }
       const summary = document.createElement('p');
       summary.className = 'budget-saved';
       const showSaved = () => {
@@ -123,7 +155,7 @@
       input.disabled = button.disabled = !storageReadable;
       label.append(input);
       controls.append(label, button);
-      form.append(title, summary, controls, error);
+      form.append(heading, summary, controls, error);
       form.addEventListener('submit', (event) => {
         event.preventDefault();
         $('budget-status').textContent = '';
@@ -215,7 +247,7 @@
     const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
     if (!Number.isSafeInteger(cents) || cents <= 0 || !Number.isSafeInteger(sum(state.expenses) + cents)) return formError('Введите сумму больше нуля или уменьшите слишком большую сумму.', 'amount');
     const category = $('category').value;
-    if (!state.categories.includes(category)) return formError('Выберите категорию.', 'category');
+    if (!activeCategories().includes(category)) return formError('Выберите категорию.', 'category');
     const date = $('date').value;
     if (!validDate(date)) return formError('Укажите корректную дату.', 'date');
     const expense = { cents, category, date, comment: $('comment').value.trim() };
@@ -238,13 +270,15 @@
     const name = $('category-name').value.trim();
     $('category-error').textContent = '';
     if (!name) { $('category-error').textContent = 'Введите название категории.'; $('category-name').focus(); return; }
-    if (state.categories.some((existing) => categoryKey(existing) === categoryKey(name))) {
+    if (activeCategories().some((existing) => categoryKey(existing) === categoryKey(name))) {
       $('category-error').textContent = 'Такая категория уже есть. Выберите её в списке.';
       $('category-name').focus();
       return;
     }
-    if (!save({ ...state, categories: [...state.categories, name] })) return;
-    renderCategories(name);
+    const existing = state.categories.find((item) => categoryKey(item) === categoryKey(name));
+    if (!save({ ...state, categories: existing ? state.categories : [...state.categories, name],
+      hiddenCategories: state.hiddenCategories.filter((key) => key !== categoryKey(name)) })) return;
+    renderCategories(existing || name);
     $('category-name').value = '';
     $('category-form').hidden = true;
     $('category-toggle').setAttribute('aria-expanded', 'false');
