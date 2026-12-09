@@ -1,6 +1,15 @@
 'use strict';
 
 (() => {
+  const tips = [
+    'Записывайте траты сразу после покупки.',
+    'Учитывайте даже мелкие покупки.',
+    'Раз в неделю просматривайте список трат.',
+    'Установите лимиты по категориям.',
+    'Отмечайте, на что ушли деньги, в комментарии.'
+  ];
+  let tipIndex = 0;
+
   const storageKey = 'rashody.v1';
   const defaults = ['Еда', 'Транспорт', 'Дом'];
   const $ = (id) => document.getElementById(id);
@@ -34,16 +43,18 @@
       greeting = 'Добрый вечер';
     }
 
-    const tips = [
-      'Записывайте траты сразу после покупки.',
-      'Учитывайте даже мелкие покупки.',
-      'Раз в неделю просматривайте список трат.',
-      'Установите лимиты по категориям.',
-      'Отмечайте, на что ушли деньги, в комментарии.'
-    ];
-    const tipIndex = Math.floor(Math.random() * tips.length);
+    tipIndex = Math.floor(Math.random() * tips.length);
 
     $('greeting').textContent = greeting;
+    $('daily-tip').textContent = `Совет дня: ${tips[tipIndex]}`;
+  }
+
+  // Показывает следующий совет, а после последнего возвращается к первому.
+  function showNextTip() {
+    tipIndex = tipIndex + 1;
+    if (tipIndex === tips.length) {
+      tipIndex = 0;
+    }
     $('daily-tip').textContent = `Совет дня: ${tips[tipIndex]}`;
   }
 
@@ -345,6 +356,7 @@
   setInterval(() => { if (today().slice(0, 7) !== activeMonth) render(); }, 60000);
   $('date').value = today();
   showGreeting();
+  $('next-tip').addEventListener("click", showNextTip);
   renderCategories();
   render();
 })();
