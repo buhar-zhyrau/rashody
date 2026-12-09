@@ -21,6 +21,32 @@
   const sum = (items) => items.reduce((total, item) => total + item.cents, 0);
   const storageError = (message) => { $('storage-message').textContent = message; $('storage-message').hidden = false; };
 
+  // Показывает приветствие по местному времени и случайный совет.
+  function showGreeting() {
+    const hour = new Date().getHours();
+    let greeting;
+
+    if (hour < 12) {
+      greeting = 'Доброе утро';
+    } else if (hour < 18) {
+      greeting = 'Добрый день';
+    } else {
+      greeting = 'Добрый вечер';
+    }
+
+    const tips = [
+      'Записывайте траты сразу после покупки.',
+      'Учитывайте даже мелкие покупки.',
+      'Раз в неделю просматривайте список трат.',
+      'Установите лимиты по категориям.',
+      'Отмечайте, на что ушли деньги, в комментарии.'
+    ];
+    const tipIndex = Math.floor(Math.random() * tips.length);
+
+    $('greeting').textContent = greeting;
+    $('daily-tip').textContent = `Совет дня: ${tips[tipIndex]}`;
+  }
+
   try {
     const saved = localStorage.getItem(storageKey);
     if (saved !== null) {
@@ -318,6 +344,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   setInterval(() => { if (today().slice(0, 7) !== activeMonth) render(); }, 60000);
   $('date').value = today();
+  showGreeting();
   renderCategories();
   render();
 })();

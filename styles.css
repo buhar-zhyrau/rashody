@@ -8,6 +8,8 @@ h2 { font-size: 20px; margin: 0 0 20px; }
 p { line-height: 1.5; }
 .eyebrow { color: #43694f; font-size: 13px; text-transform: uppercase; letter-spacing: .12em; margin: 0; font-weight: 650; }
 .muted, footer { color: #617169; font-size: 14px; }
+.greeting { margin: 0 0 4px; color: #285c46; font-weight: 650; }
+.daily-tip { margin: 0; }
 .total { background: #234c3d; color: #fff; border-radius: 20px; padding: 28px; margin-bottom: 24px; }
 .total h2 { font-size: 16px; margin-bottom: 6px; font-weight: 500; }
 .total p { margin: 0 0 14px; color: #c8dace; font-size: 14px; }
