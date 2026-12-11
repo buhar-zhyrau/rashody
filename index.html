@@ -71,6 +71,18 @@
       <button type="button" id="reset-expenses" class="danger" aria-describedby="reset-help">Сбросить все траты</button>
       <p id="reset-status" role="status"></p>
     </section>
+    <section class="card" aria-labelledby="feedback-title">
+      <h2 id="feedback-title">Обратная связь</h2>
+      <form id="feedback-form" novalidate>
+        <div class="grid">
+          <label>Имя<input type="text" autocomplete="name"></label>
+          <label>E-mail/Номер<input type="text"></label>
+        </div>
+        <label class="lower">Сообщение<textarea rows="4"></textarea></label>
+        <button type="submit" class="primary">Отправить</button>
+      </form>
+      <p id="feedback-status" class="muted" role="status"></p>
+    </section>
     <footer>Данные хранятся только в этом браузере.</footer>
   </main>
 </body>

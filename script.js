@@ -350,6 +350,15 @@
     $('reset-status').textContent = 'Все траты удалены. Суммы расходов обнулены.';
   });
 
+  // Очищает поля обратной связи и показывает подтверждение.
+  function submitFeedback(event) {
+    event.preventDefault();
+    event.currentTarget.reset();
+    $('feedback-status').textContent = 'Спасибо, сообщение получено';
+  }
+
+  $('feedback-form').addEventListener("submit", submitFeedback);
+
   const presetButtons = [...document.querySelectorAll('[data-period]')];
   presetButtons.forEach((button) => button.addEventListener('click', () => {
     const period = button.dataset.period;
