@@ -28,6 +28,8 @@
   const categoryKey = (name) => name.trim().toLocaleLowerCase('ru-RU');
   const activeCategories = () => state.categories.filter((name) => !state.hiddenCategories.includes(categoryKey(name)));
   const sum = (items) => items.reduce((total, item) => total + item.cents, 0);
+  // Возвращает траты за указанный месяц.
+  const expensesForMonth = (month) => state.expenses.filter((item) => item.date.startsWith(`${month}-`));
   const storageError = (message) => { $('storage-message').textContent = message; $('storage-message').hidden = false; };
 
   // Показывает приветствие по местному времени и случайный совет.
@@ -225,12 +227,25 @@
     }));
   }
 
+  // Показывает итог для выбранного месяца отчёта.
+  function renderReport() {
+    const monthField = $('report-month');
+    const month = monthField.value;
+    const validMonth = validDate(`${month}-01`);
+    monthField.setAttribute('aria-invalid', String(!validMonth));
+    $('report-error').textContent = validMonth ? '' : 'Укажите месяц в формате ГГГГ-ММ.';
+    $('report-summary').hidden = !validMonth;
+    if (validMonth) $('report-total').textContent = money(sum(expensesForMonth(month)));
+  }
+
+  // Обновляет бюджет, итоги и список трат.
   function render() {
     renderBudgets();
     const now = new Date();
     activeMonth = dateKey(now).slice(0, 7);
     $('month-name').textContent = now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
-    $('month-total').textContent = money(sum(state.expenses.filter((item) => item.date.startsWith(activeMonth))));
+    $('month-total').textContent = money(sum(expensesForMonth(activeMonth)));
+    renderReport();
     const from = $('from-date').value;
     const to = $('to-date').value;
     const invalid = (from && !validDate(from)) || (to && !validDate(to)) || (from && to && from > to);
@@ -355,6 +370,8 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   setInterval(() => { if (today().slice(0, 7) !== activeMonth) render(); }, 60000);
   $('date').value = today();
+  $('report-month').value = $('date').value.slice(0, 7);
+  $('report-month').addEventListener('input', renderReport);
   showGreeting();
   $('next-tip').addEventListener("click", showNextTip);
   renderCategories();

@@ -57,6 +57,14 @@
       <p id="empty" class="empty">Пока нет трат</p>
       <ul id="expenses" class="expenses"></ul>
     </section>
+    <section class="card" aria-labelledby="report-title">
+      <h2 id="report-title">Отчёт за месяц</h2>
+      <label>Месяц отчёта
+        <input id="report-month" type="month" min="1000-01" max="9999-12" placeholder="ГГГГ-ММ" aria-describedby="report-error" required>
+      </label>
+      <p id="report-error" class="error" role="alert"></p>
+      <p id="report-summary" class="period-total" aria-live="polite">Итого: <strong id="report-total">0,00</strong></p>
+    </section>
     <section class="card" aria-labelledby="reset-title">
       <h2 id="reset-title">Сброс расходов</h2>
       <p id="reset-help" class="muted">Удалит все траты за все даты. Категории и лимиты сохранятся.</p>
