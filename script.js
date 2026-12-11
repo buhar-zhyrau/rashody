@@ -350,16 +350,14 @@
     $('reset-status').textContent = 'Все траты удалены. Суммы расходов обнулены.';
   });
 
-  // Очищает отправленную форму и показывает подтверждение под ней.
+  // Очищает поля обратной связи и показывает подтверждение под формой.
   function submitFeedback(event) {
     event.preventDefault();
-    const form = event.currentTarget;
-    form.reset();
-    $(`${form.id}-status`).textContent = 'Спасибо, сообщение получено';
+    event.currentTarget.reset();
+    $('feedback-status').textContent = 'Спасибо, сообщение получено';
   }
 
-  $('feedback-email').addEventListener("submit", submitFeedback);
-  $('feedback-phone').addEventListener("submit", submitFeedback);
+  $('feedback-form').addEventListener("submit", submitFeedback);
 
   const presetButtons = [...document.querySelectorAll('[data-period]')];
   presetButtons.forEach((button) => button.addEventListener('click', () => {
