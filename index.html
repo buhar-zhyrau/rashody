@@ -73,15 +73,30 @@
     </section>
     <section class="card" aria-labelledby="feedback-title">
       <h2 id="feedback-title">Обратная связь</h2>
-      <form id="feedback-form" novalidate>
-        <div class="grid">
-          <label>Имя<input type="text" autocomplete="name"></label>
-          <label>E-mail/Номер<input type="text"></label>
+      <div class="grid">
+        <div>
+          <form id="feedback-email" aria-label="Обратная связь по электронной почте" novalidate>
+            <div class="feedback-fields">
+              <label>Имя<input type="text" autocomplete="name"></label>
+              <label>Электронная почта<input type="email" autocomplete="email"></label>
+              <label>Сообщение<textarea rows="4"></textarea></label>
+            </div>
+            <button type="submit" class="primary">Отправить</button>
+          </form>
+          <p id="feedback-email-status" class="feedback-status muted" role="status"></p>
         </div>
-        <label class="lower">Сообщение<textarea rows="4"></textarea></label>
-        <button type="submit" class="primary">Отправить</button>
-      </form>
-      <p id="feedback-status" class="muted" role="status"></p>
+        <div>
+          <form id="feedback-phone" aria-label="Обратная связь по телефону" novalidate>
+            <div class="feedback-fields">
+              <label>Имя<input type="text" autocomplete="name"></label>
+              <label>Номер телефона<input type="tel" autocomplete="tel"></label>
+              <label>Сообщение<textarea rows="4"></textarea></label>
+            </div>
+            <button type="submit" class="primary">Отправить</button>
+          </form>
+          <p id="feedback-phone-status" class="feedback-status muted" role="status"></p>
+        </div>
+      </div>
     </section>
     <footer>Данные хранятся только в этом браузере.</footer>
   </main>

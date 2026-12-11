@@ -28,7 +28,8 @@ button:active { transform: translateY(1px); }
 .danger:hover { background: #fff0ee; }
 button:disabled { cursor: default; opacity: .6; }
 #reset-status:empty { display: none; }
-#feedback-status:empty { margin: 0; }
+.feedback-fields { display: grid; gap: 14px; }
+.feedback-status:empty { margin: 0; }
 :focus-visible { outline: 3px solid #9b760b; outline-offset: 3px; }
 .primary { background: #285c46; color: white; border-color: #285c46; width: 100%; }
 .primary:hover { background: #204c39; }
