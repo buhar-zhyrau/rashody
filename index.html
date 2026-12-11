@@ -75,10 +75,19 @@
       <h2 id="feedback-title">Обратная связь</h2>
       <form id="feedback-form" aria-labelledby="feedback-title" novalidate>
         <div class="feedback-fields">
-          <label>Имя<input type="text" autocomplete="name"></label>
+          <div>
+            <label>Имя<input id="feedback-name" type="text" autocomplete="name" aria-describedby="feedback-name-error"></label>
+            <p id="feedback-name-error" class="feedback-error" role="status"></p>
+          </div>
           <div class="grid">
-            <label>Электронная почта<input type="email" autocomplete="email"></label>
-            <label>Номер телефона<input type="tel" autocomplete="tel"></label>
+            <div>
+              <label>Электронная почта<input id="feedback-email" type="text" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="feedback-email-error"></label>
+              <p id="feedback-email-error" class="feedback-error" role="status"></p>
+            </div>
+            <div>
+              <label>Номер телефона<input id="feedback-phone" type="tel" inputmode="numeric" autocomplete="tel" aria-describedby="feedback-phone-error"></label>
+              <p id="feedback-phone-error" class="feedback-error" role="status"></p>
+            </div>
           </div>
           <label>Сообщение<textarea rows="4"></textarea></label>
         </div>

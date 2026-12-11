@@ -29,6 +29,9 @@ button:active { transform: translateY(1px); }
 button:disabled { cursor: default; opacity: .6; }
 #reset-status:empty { display: none; }
 .feedback-fields { display: grid; gap: 14px; }
+.feedback-fields [aria-invalid="true"] { border-color: #a32e24; }
+.feedback-error { color: #a32e24; font-size: 13px; margin: 4px 0 0; }
+.feedback-error:empty { margin: 0; }
 .feedback-status:empty { margin: 0; }
 :focus-visible { outline: 3px solid #9b760b; outline-offset: 3px; }
 .primary { background: #285c46; color: white; border-color: #285c46; width: 100%; }

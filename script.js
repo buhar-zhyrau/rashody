@@ -350,14 +350,90 @@
     $('reset-status').textContent = 'Все траты удалены. Суммы расходов обнулены.';
   });
 
-  // Очищает поля обратной связи и показывает подтверждение под формой.
-  function submitFeedback(event) {
-    event.preventDefault();
-    event.currentTarget.reset();
-    $('feedback-status').textContent = 'Спасибо, сообщение получено';
+  const feedbackForm = $('feedback-form');
+  const feedbackEmail = $('feedback-email');
+  const feedbackStatus = $('feedback-status');
+  const feedbackRules = new Map([
+    [$('feedback-name'), { invalidCharacters: /[^\p{L}]/gu, hint: 'Только буквы' }],
+    [feedbackEmail, { invalidCharacters: /[^a-zA-Z.@]/g, hint: 'Используйте латинские буквы, точку и @' }],
+    [$('feedback-phone'), { invalidCharacters: /[^0-9]/g, hint: 'Только цифры' }]
+  ]);
+
+  // Показывает предупреждение под полем и обозначает его состояние.
+  function showFeedbackError(input, message) {
+    $(`${input.id}-error`).textContent = message;
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
   }
 
-  $('feedback-form').addEventListener("submit", submitFeedback);
+  // Удаляет недопустимые символы и оставляет в почте первый знак @.
+  function filterFeedbackValue(input, value, invalidCharacters) {
+    const filtered = value.replace(invalidCharacters, '');
+    const at = filtered.indexOf('@');
+    if (input !== feedbackEmail || at === -1) return filtered;
+    return filtered.slice(0, at + 1) + filtered.slice(at + 1).replaceAll('@', '');
+  }
+
+  // Проверяет набор и вставку, сохраняя положение курсора при исправлении.
+  function handleFeedbackInput(event) {
+    if (event.isComposing) return;
+    feedbackStatus.textContent = '';
+    const input = event.target;
+    const rule = feedbackRules.get(input);
+    if (!rule) return;
+
+    const original = input.value;
+    const filtered = filterFeedbackValue(input, original, rule.invalidCharacters);
+    if (filtered === original) {
+      showFeedbackError(input, '');
+      return;
+    }
+
+    const beforeSelection = original.slice(0, input.selectionStart);
+    const throughSelection = original.slice(0, input.selectionEnd);
+    input.value = filtered;
+    input.setSelectionRange(
+      filterFeedbackValue(input, beforeSelection, rule.invalidCharacters).length,
+      filterFeedbackValue(input, throughSelection, rule.invalidCharacters).length
+    );
+    showFeedbackError(input, rule.hint);
+  }
+
+  // Проверяет, есть ли в заполненном адресе знак @ и буквы по обе стороны.
+  function validateFeedbackEmail() {
+    const value = feedbackEmail.value;
+    if (value === '') return true;
+
+    const at = value.indexOf('@');
+    if (at === -1) {
+      showFeedbackError(feedbackEmail, 'Добавьте знак @');
+      return false;
+    }
+    if (!/[a-z]/i.test(value.slice(0, at)) || !/[a-z]/i.test(value.slice(at + 1))) {
+      showFeedbackError(feedbackEmail, 'Введите адрес целиком');
+      return false;
+    }
+    return true;
+  }
+
+  // Проверяет почту и очищает форму после успешной отправки.
+  function submitFeedback(event) {
+    event.preventDefault();
+    feedbackStatus.textContent = '';
+    if (!validateFeedbackEmail()) {
+      feedbackEmail.focus();
+      return;
+    }
+
+    feedbackForm.reset();
+    for (const input of feedbackRules.keys()) showFeedbackError(input, '');
+    feedbackStatus.textContent = 'Спасибо, сообщение получено';
+  }
+
+  feedbackForm.addEventListener('input', handleFeedbackInput);
+  feedbackForm.addEventListener('compositionend', handleFeedbackInput);
+  feedbackEmail.addEventListener('blur', validateFeedbackEmail);
+  feedbackForm.addEventListener("submit", submitFeedback);
 
   const presetButtons = [...document.querySelectorAll('[data-period]')];
   presetButtons.forEach((button) => button.addEventListener('click', () => {
