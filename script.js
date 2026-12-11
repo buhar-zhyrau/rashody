@@ -351,10 +351,12 @@
   });
 
   const feedbackForm = $('feedback-form');
+  const feedbackName = $('feedback-name');
   const feedbackEmail = $('feedback-email');
   const feedbackStatus = $('feedback-status');
+  const emptyFeedbackHint = 'Заполните хотя бы одно поле';
   const feedbackRules = new Map([
-    [$('feedback-name'), { invalidCharacters: /[^\p{L}]/gu, hint: 'Только буквы' }],
+    [feedbackName, { invalidCharacters: /[^\p{L}]/gu, hint: 'Только буквы' }],
     [feedbackEmail, { invalidCharacters: /[^a-zA-Z.@]/g, hint: 'Используйте латинские буквы, точку и @' }],
     [$('feedback-phone'), { invalidCharacters: /[^0-9]/g, hint: 'Только цифры' }]
   ]);
@@ -378,6 +380,9 @@
   function handleFeedbackInput(event) {
     if (event.isComposing) return;
     feedbackStatus.textContent = '';
+    if ($('feedback-name-error').textContent === emptyFeedbackHint) {
+      showFeedbackError(feedbackName, '');
+    }
     const input = event.target;
     const rule = feedbackRules.get(input);
     if (!rule) return;
@@ -416,10 +421,16 @@
     return true;
   }
 
-  // Проверяет почту и очищает форму после успешной отправки.
+  // Проверяет заполнение формы и почту, затем показывает подтверждение.
   function submitFeedback(event) {
     event.preventDefault();
     feedbackStatus.textContent = '';
+    const fields = feedbackForm.querySelectorAll('input, textarea');
+    if ([...fields].every((field) => field.value.trim() === '')) {
+      showFeedbackError(feedbackName, emptyFeedbackHint);
+      feedbackName.focus();
+      return;
+    }
     if (!validateFeedbackEmail()) {
       feedbackEmail.focus();
       return;
