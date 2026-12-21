@@ -1,15 +1,20 @@
-const tenge = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
+﻿import { Badge } from './ui/badge'
+import { Card } from './ui/card'
+import { formatMoney } from '../expenses'
 
-// Показывает одну трату и скрывает пустой комментарий.
-export default function SpendCard({ category, amount, date, comment }) {
+// Показывает категорию, сумму, дату и комментарий одной траты.
+export default function SpendCard({ expense }) {
+  const { category, cents, date, comment } = expense
   return (
-    <li className="rounded-2xl bg-white p-5 shadow-sm">
-      <div className="flex justify-between gap-4">
-        <h2>{category}</h2>
-        <strong className="text-rose-900 tabular-nums">{tenge.format(amount)} ₸</strong>
-      </div>
-      <p className="text-sm text-gray-500">{date}</p>
-      {comment?.trim() && <p className="mt-3">{comment}</p>}
+    <li>
+      <Card className="gap-2 px-5 wrap-anywhere">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge className="max-w-full whitespace-normal">{category}</Badge>
+          <strong className="text-lg tabular-nums">{formatMoney(cents)}</strong>
+        </div>
+        <time className="text-muted-foreground" dateTime={date}>{date.split('-').reverse().join('.')}</time>
+        {comment && <p>{comment}</p>}
+      </Card>
     </li>
   )
 }
