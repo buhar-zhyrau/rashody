@@ -1,4 +1,5 @@
-﻿import Budget from './Budget'
+﻿import FeedbackForm from './FeedbackForm'
+import Budget from './Budget'
 import { useEffect, useState } from 'react'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
@@ -71,6 +72,7 @@ export default function App() {
           <ResetExpenses records={records} onSave={setRecords} />
         </>
       )}
+      <FeedbackForm />
     </main>
   )
 }
