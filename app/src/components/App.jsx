@@ -2,7 +2,9 @@
 import { useEffect, useState } from 'react'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
-import SpendCard from './SpendCard'
+import ExpenseList from './ExpenseList'
+import MonthlyReport from './MonthlyReport'
+import ResetExpenses from './ResetExpenses'
 import { readRecords, sortedExpenses, monthTotal, formatMoney } from '../expenses'
 import ExpenseDialog from './ExpenseDialog'
 
@@ -64,16 +66,9 @@ export default function App() {
           </Card>
           <ExpenseDialog records={records} onSave={setRecords} />
           <Budget records={records} now={now} onSave={setRecords} />
-          <section className="grid gap-3">
-            <h2 className="text-xl font-semibold">Список трат</h2>
-            {expenses.length === 0 ? (
-              <p className="rounded-xl border border-dashed py-6 text-center text-muted-foreground">Пока нет трат</p>
-            ) : (
-              <ul className="grid gap-3">
-                {expenses.map(expense => <SpendCard key={expense.sourceIndex} expense={expense} />)}
-              </ul>
-            )}
-          </section>
+          <ExpenseList expenses={expenses} />
+          <MonthlyReport expenses={expenses} />
+          <ResetExpenses records={records} onSave={setRecords} />
         </>
       )}
     </main>

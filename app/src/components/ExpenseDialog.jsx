@@ -110,7 +110,7 @@ export default function ExpenseDialog({ records, onSave }) {
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger render={<Button size="xl" />}>Добавить трату</DialogTrigger>
-      {status && <p role="status">{status}</p>}
+      {status && records.expenses.length > 0 && <p role="status">{status}</p>}
       <DialogContent className="max-h-[90dvh] overflow-y-auto grid-cols-1 [&_input]:h-11 [&_button]:min-h-11 [&_[role=alert]]:text-destructive">
         <DialogTitle>Новая трата</DialogTitle>
         <form id="expense" onSubmit={addExpense} noValidate className="grid gap-2">
