@@ -2,7 +2,8 @@
 import { Button } from './ui/button'
 import { Card } from './ui/card'
 import SpendCard from './SpendCard'
-import { readExpenses, monthTotal, formatMoney } from '../expenses'
+import { readRecords, sortedExpenses, monthTotal, formatMoney } from '../expenses'
+import ExpenseDialog from './ExpenseDialog'
 
 const tips = [
   'Записывайте траты сразу после покупки.',
@@ -20,7 +21,8 @@ function greeting(hour) {
 
 // Показывает совет, итог текущего месяца и все сохранённые траты.
 export default function App() {
-  const [expenses] = useState(readExpenses)
+  const [records, setRecords] = useState(readRecords)
+  const expenses = records && sortedExpenses(records.expenses)
   const [tip, setTip] = useState(() => Math.floor(Math.random() * tips.length))
   const now = new Date()
 
@@ -37,7 +39,7 @@ export default function App() {
       </header>
       <Card className="gap-3 bg-primary/5 p-5">
         <p aria-live="polite" className="text-base"><strong>Совет дня:</strong> {tips[tip]}</p>
-        <Button size="xl" className="self-start" onClick={nextTip}>Ещё совет</Button>
+        <Button className="h-11 self-start" onClick={nextTip}>Ещё совет</Button>
       </Card>
       {expenses === null ? (
         <p role="alert" className="text-destructive">Не удалось прочитать сохранённые данные. Проверьте доступ к хранилищу браузера.</p>
@@ -48,6 +50,7 @@ export default function App() {
             <p className="text-muted-foreground">{now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}</p>
             <strong className="text-3xl text-primary tabular-nums wrap-anywhere">{formatMoney(monthTotal(expenses, now))}</strong>
           </Card>
+          <ExpenseDialog records={records} onSave={setRecords} />
           <section className="grid gap-3">
             <h2 className="text-xl font-semibold">Список трат</h2>
             {expenses.length === 0 ? (
