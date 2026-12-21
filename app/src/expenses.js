@@ -1,11 +1,12 @@
 ﻿// Показывает копейки как сумму с двумя десятичными знаками.
 export function formatMoney(cents) {
+  if (cents < 0) return '−' + formatMoney(-cents)
   const whole = Math.floor(cents / 100).toLocaleString('ru-RU')
   return `${whole},${String(cents % 100).padStart(2, '0')}`
 }
 
 const storageKey = 'rashody.v1'
-const defaults = ['Еда', 'Транспорт', 'Дом']
+export const defaults = ['Еда', 'Транспорт', 'Дом']
 
 // Формирует дату для поля ввода в местном часовом поясе.
 export function dateKey(date) {

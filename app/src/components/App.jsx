@@ -1,4 +1,5 @@
-﻿import { useState } from 'react'
+﻿import Budget from './Budget'
+import { useEffect, useState } from 'react'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
 import SpendCard from './SpendCard'
@@ -24,7 +25,18 @@ export default function App() {
   const [records, setRecords] = useState(readRecords)
   const expenses = records && sortedExpenses(records.expenses)
   const [tip, setTip] = useState(() => Math.floor(Math.random() * tips.length))
-  const now = new Date()
+  const [now, setNow] = useState(() => new Date())
+
+  // Обновляет месяц в открытой вкладке и при возврате к ней.
+  useEffect(() => {
+    const refresh = () => setNow(new Date())
+    const timer = setInterval(refresh, 60000)
+    window.addEventListener('focus', refresh)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
 
   // Переключает советы по кругу.
   function nextTip() {
@@ -51,6 +63,7 @@ export default function App() {
             <strong className="text-3xl text-primary tabular-nums wrap-anywhere">{formatMoney(monthTotal(expenses, now))}</strong>
           </Card>
           <ExpenseDialog records={records} onSave={setRecords} />
+          <Budget records={records} now={now} onSave={setRecords} />
           <section className="grid gap-3">
             <h2 className="text-xl font-semibold">Список трат</h2>
             {expenses.length === 0 ? (
